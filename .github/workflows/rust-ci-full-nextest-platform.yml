@@ -200,6 +200,10 @@ jobs:
           set -euo pipefail
           archive_dir="${RUNNER_TEMP}/nextest-archive"
           mkdir -p "${archive_dir}"
+          if [[ "${{ inputs.runner }}" == "ubuntu-24.04-arm" ]]; then
+            # The standard ARM runner stops with exit code 143 when 4 jobs compile and link the test binaries.
+            export CARGO_BUILD_JOBS=2
+          fi
           cargo nextest archive \
             --target ${{ inputs.target }} \
             --cargo-profile ${{ inputs.profile }} \
