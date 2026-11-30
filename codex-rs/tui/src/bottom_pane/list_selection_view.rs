@@ -1158,8 +1158,7 @@ impl ListSelectionView {
         } else {
             area_width
                 .saturating_sub(MODAL_H_MARGIN * 2)
-                .min(MODAL_MAX_W)
-                .max(MODAL_MIN_W)
+                .clamp(MODAL_MIN_W, MODAL_MAX_W)
         }
     }
 
@@ -1170,9 +1169,7 @@ impl ListSelectionView {
         let box_w = Self::modal_width(area.width);
         let content_w = popup_content_width(box_w);
         let desired = self.content_desired_height(box_w).saturating_add(2); // + border
-        let box_h = desired
-            .max(MODAL_MIN_H.min(area.height))
-            .min(area.height);
+        let box_h = desired.max(MODAL_MIN_H.min(area.height)).min(area.height);
         let box_x = area.x + area.width.saturating_sub(box_w) / 2;
         let box_y = area.y + area.height.saturating_sub(box_h) / 2;
         let rect = Rect::new(box_x, box_y, box_w, box_h);

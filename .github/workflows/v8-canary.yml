@@ -318,7 +318,10 @@ jobs:
 
       - name: Configure git for upstream checkout
         shell: bash
-        run: git config --global core.symlinks true
+        run: |
+          git config --global core.symlinks true
+          # This repository name makes the rusty_v8 submodule paths exceed 260 characters.
+          git config --global core.longpaths true
 
       - name: Check out upstream rusty_v8
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6

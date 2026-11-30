@@ -71,15 +71,18 @@ pub(crate) fn summary_line(cmd_display: &str) -> Option<Line<'static>> {
             continue;
         }
         // Unwrap `print(<call>)` so `print(page_info())` still reports the call.
-        if let Some(inner) = line.strip_prefix("print(").and_then(|s| s.strip_suffix(')')) {
+        if let Some(inner) = line
+            .strip_prefix("print(")
+            .and_then(|s| s.strip_suffix(')'))
+        {
             line = inner.trim();
         }
-        if let Some((func, arg)) = parse_call(line) {
-            if let Some(label) = action_label(func, arg) {
-                // Collapse immediate duplicates (e.g. repeated waits).
-                if actions.last().map(String::as_str) != Some(label.as_str()) {
-                    actions.push(label);
-                }
+        if let Some((func, arg)) = parse_call(line)
+            && let Some(label) = action_label(func, arg)
+        {
+            // Collapse immediate duplicates (e.g. repeated waits).
+            if actions.last().map(String::as_str) != Some(label.as_str()) {
+                actions.push(label);
             }
         }
     }
@@ -88,11 +91,7 @@ pub(crate) fn summary_line(cmd_display: &str) -> Option<Line<'static>> {
     }
     const MAX: usize = 5;
     let truncated = actions.len() > MAX;
-    let shown = actions
-        .into_iter()
-        .take(MAX)
-        .collect::<Vec<_>>()
-        .join(", ");
+    let shown = actions.into_iter().take(MAX).collect::<Vec<_>>().join(", ");
     let mut spans = vec![
         Span::styled("browser", crate::theme::accent()),
         Span::from("  "),
@@ -107,9 +106,8 @@ pub(crate) fn summary_line(cmd_display: &str) -> Option<Line<'static>> {
 /// Whether a command display is a `browser-harness` heredoc (used to suppress
 /// its raw stdout dict in the transcript).
 pub(crate) fn is_browser_harness_command(cmd_display: &str) -> bool {
-    heredoc_body(cmd_display).is_some_and(|body| {
-        body.lines().any(|l| parse_call(l.trim()).is_some())
-    })
+    heredoc_body(cmd_display)
+        .is_some_and(|body| body.lines().any(|l| parse_call(l.trim()).is_some()))
 }
 
 /// Extract the body of a `browser-harness <<'TAG' … TAG` heredoc.
@@ -181,7 +179,11 @@ fn parse_call(line: &str) -> Option<(&str, &str)> {
         return None;
     }
     let close = expr.rfind(')').unwrap_or(expr.len());
-    let arg = if close > open { &expr[open + 1..close] } else { "" };
+    let arg = if close > open {
+        &expr[open + 1..close]
+    } else {
+        ""
+    };
     Some((func, arg))
 }
 
@@ -193,9 +195,7 @@ fn unquote(s: &str) -> String {
 fn first_url_host(arg: &str) -> Option<String> {
     let start = arg.find("http")?;
     let rest = &arg[start..];
-    let end = rest
-        .find(['\'', '"', ' ', ')'])
-        .unwrap_or(rest.len());
+    let end = rest.find(['\'', '"', ' ', ')']).unwrap_or(rest.len());
     let url = &rest[..end];
     let after_scheme = url.split("://").nth(1)?;
     let host = after_scheme.split('/').next()?;

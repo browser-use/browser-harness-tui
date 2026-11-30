@@ -2,7 +2,6 @@
 
 use super::*;
 
-
 /// Render `lines` inside a border whose inner width is at least `inner_width`.
 ///
 /// This is useful when callers have already clamped their content to a
@@ -140,6 +139,7 @@ impl HistoryCell for SessionInfoCell {
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 pub(crate) fn new_session_info(
     config: &Config,
     requested_model: &str,
@@ -248,14 +248,25 @@ pub(crate) fn has_yolo_permissions(
 pub(crate) struct SessionHeaderHistoryCell {
     version: &'static str,
     model: String,
+    #[expect(
+        dead_code,
+        reason = "the Browser Use header does not style the model name"
+    )]
     model_style: Style,
     reasoning_effort: Option<ReasoningEffortConfig>,
+    #[expect(
+        dead_code,
+        reason = "the Browser Use header does not show the fast status"
+    )]
     show_fast_status: bool,
     directory: PathBuf,
     yolo_mode: bool,
     /// Drives the orbit-mark drift + click-to-throw spin; `None` renders static.
     /// `Mutex` (not `Cell`) because history cells must be `Send + Sync`.
-    animation: Option<(std::sync::Mutex<crate::bu_logo::WelcomeAnim>, crate::tui::FrameRequester)>,
+    animation: Option<(
+        std::sync::Mutex<crate::bu_logo::WelcomeAnim>,
+        crate::tui::FrameRequester,
+    )>,
     /// Row offset (relative to the cell's first display line) of the logo block,
     /// so the widget can hit-test mouse clicks against just the logo. Stores
     /// `row + 1`; `0` means "not yet rendered".
@@ -415,9 +426,8 @@ impl HistoryCell for SessionHeaderHistoryCell {
         // Clean, borderless Browser Use welcome: centered animated orbit-mark,
         // the product name, and the shortcuts hint. No box, no metadata clutter
         // (the model lives in the composer status line).
-        let center_pad = |content_width: usize| {
-            " ".repeat(inner_width.saturating_sub(content_width) / 2)
-        };
+        let center_pad =
+            |content_width: usize| " ".repeat(inner_width.saturating_sub(content_width) / 2);
         let mut lines: Vec<Line<'static>> = Vec::new();
         lines.push(Line::from(""));
 
@@ -425,10 +435,8 @@ impl HistoryCell for SessionHeaderHistoryCell {
         // Record where the logo band starts for mouse hit-testing (stored+1;
         // getter returns value-1). The active cell has a 1-row top inset added
         // by the transcript renderer, which the mouse handler accounts for.
-        self.logo_top_row.store(
-            lines.len() as u32 + 1,
-            std::sync::atomic::Ordering::Relaxed,
-        );
+        self.logo_top_row
+            .store(lines.len() as u32 + 1, std::sync::atomic::Ordering::Relaxed);
         // Render at the current rotation; the physics is advanced from
         // ChatWidget::pre_draw_tick so it keeps spinning even when a popup or
         // modal is open. Static under tests for deterministic snapshots.

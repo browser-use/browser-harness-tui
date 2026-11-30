@@ -4409,10 +4409,12 @@ impl ChatComposer {
         }
         composer_block.render_ref(composer_rect, buf);
         if !remote_images_rect.is_empty() {
-            Paragraph::new(self.attachments.remote_image_lines()).render_ref(remote_images_rect, buf);
+            Paragraph::new(self.attachments.remote_image_lines())
+                .render_ref(remote_images_rect, buf);
         }
         if !textarea_rect.is_empty() {
-            let composer_is_empty = self.draft.textarea.text().is_empty() && !self.draft.is_bash_mode;
+            let composer_is_empty =
+                self.draft.textarea.text().is_empty() && !self.draft.is_bash_mode;
             let prompt = if self.draft.input_enabled {
                 if self.draft.is_bash_mode {
                     Span::from("!").light_red().bold()

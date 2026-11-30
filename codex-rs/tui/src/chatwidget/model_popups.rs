@@ -142,16 +142,15 @@ impl ChatWidget {
             });
         }
 
-        let header = self.model_menu_header(
-            "Model",
-            "Choose the model and provider for this session",
-        );
-        self.bottom_pane.show_modal_selection_view(SelectionViewParams {
-            footer_hint: Some(standard_popup_hint_line()),
-            items,
-            header,
-            ..Default::default()
-        });
+        let header =
+            self.model_menu_header("Model", "Choose the model and provider for this session");
+        self.bottom_pane
+            .show_modal_selection_view(SelectionViewParams {
+                footer_hint: Some(standard_popup_hint_line()),
+                items,
+                header,
+                ..Default::default()
+            });
     }
 
     fn is_auto_model(model: &str) -> bool {
@@ -205,12 +204,13 @@ impl ChatWidget {
             "Model",
             "Access other models with browser-harness tui --model <model_name> or in your config.toml",
         );
-        self.bottom_pane.show_modal_selection_view(SelectionViewParams {
-            footer_hint: Some(self.bottom_pane.standard_popup_hint_line()),
-            items,
-            header,
-            ..Default::default()
-        });
+        self.bottom_pane
+            .show_modal_selection_view(SelectionViewParams {
+                footer_hint: Some(self.bottom_pane.standard_popup_hint_line()),
+                items,
+                header,
+                ..Default::default()
+            });
     }
 
     fn model_selection_actions(
@@ -490,13 +490,14 @@ impl ChatWidget {
             format!("Select Reasoning Level for {model_slug}").bold(),
         ));
 
-        self.bottom_pane.show_modal_selection_view(SelectionViewParams {
-            header: Box::new(header),
-            footer_hint: Some(standard_popup_hint_line()),
-            items,
-            initial_selected_idx,
-            ..Default::default()
-        });
+        self.bottom_pane
+            .show_modal_selection_view(SelectionViewParams {
+                header: Box::new(header),
+                footer_hint: Some(standard_popup_hint_line()),
+                items,
+                initial_selected_idx,
+                ..Default::default()
+            });
     }
 
     pub(super) fn reasoning_effort_label(effort: &ReasoningEffortConfig) -> String {
