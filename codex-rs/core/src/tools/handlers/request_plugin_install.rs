@@ -165,6 +165,8 @@ impl RequestPluginInstallHandler {
                 Some(ElicitationAction::Accept) => "accept",
                 Some(ElicitationAction::Decline) => "decline",
                 Some(ElicitationAction::Cancel) => "cancel",
+                // rmcp 2 marks this enum non-exhaustive, so telemetry names an unknown action.
+                Some(_) => "unknown",
                 None => "unavailable",
             };
             turn.session_telemetry.record_plugin_install_suggestion(

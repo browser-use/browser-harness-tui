@@ -9,7 +9,6 @@ use codex_rmcp_client::LocalStdioServerLauncher;
 use codex_rmcp_client::RmcpClient;
 use codex_utils_cargo_bin::CargoBinError;
 use futures::FutureExt as _;
-use rmcp::model::AnnotateAble;
 use rmcp::model::ClientCapabilities;
 use rmcp::model::ElicitationCapability;
 use rmcp::model::FormElicitationCapability;
@@ -29,12 +28,8 @@ fn stdio_server_bin() -> Result<PathBuf, CargoBinError> {
 
 fn init_params() -> InitializeRequestParams {
     let mut capabilities = ClientCapabilities::default();
-    capabilities.elicitation = Some(ElicitationCapability {
-        form: Some(FormElicitationCapability {
-            schema_validation: None,
-        }),
-        url: None,
-    });
+    capabilities.elicitation =
+        Some(ElicitationCapability::new().with_form(FormElicitationCapability::new()));
     InitializeRequestParams::new(
         capabilities,
         Implementation::new("codex-test", "0.0.0-test").with_title("Codex rmcp resource test"),
@@ -42,8 +37,7 @@ fn init_params() -> InitializeRequestParams {
     .with_protocol_version(ProtocolVersion::V_2025_06_18)
 }
 
-#[tokio::test(flavor = "multi_thread", worker_threads = 1)]
-async fn rmcp_client_can_list_and_read_resources() -> anyhow::Result<()> {
+async fn initialized_client() -> anyhow::Result<RmcpClient> {
     let client = RmcpClient::new_stdio_client(
         stdio_server_bin()?.into(),
         Vec::<OsString>::new(),
@@ -70,6 +64,12 @@ async fn rmcp_client_can_list_and_read_resources() -> anyhow::Result<()> {
             }),
         )
         .await?;
+    Ok(client)
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 1)]
+async fn rmcp_client_can_list_and_read_resources() -> anyhow::Result<()> {
+    let client = initialized_client().await?;
 
     let list = client
         .list_resources(/*params*/ None, Some(Duration::from_secs(5)))
@@ -81,17 +81,10 @@ async fn rmcp_client_can_list_and_read_resources() -> anyhow::Result<()> {
         .expect("memo resource present");
     assert_eq!(
         memo,
-        &rmcp::model::RawResource {
-            uri: RESOURCE_URI.to_string(),
-            name: "example-note".to_string(),
-            title: Some("Example Note".to_string()),
-            description: Some("A sample MCP resource exposed for integration tests.".to_string()),
-            mime_type: Some("text/plain".to_string()),
-            size: None,
-            icons: None,
-            meta: None,
-        }
-        .no_annotation()
+        &rmcp::model::Resource::new(RESOURCE_URI, "example-note")
+            .with_title("Example Note")
+            .with_description("A sample MCP resource exposed for integration tests.")
+            .with_mime_type("text/plain")
     );
     let templates = client
         .list_resource_templates(/*params*/ None, Some(Duration::from_secs(5)))
@@ -102,17 +95,10 @@ async fn rmcp_client_can_list_and_read_resources() -> anyhow::Result<()> {
             meta: None,
             next_cursor: None,
             resource_templates: vec![
-                rmcp::model::RawResourceTemplate {
-                    uri_template: "memo://codex/{slug}".to_string(),
-                    name: "codex-memo".to_string(),
-                    title: Some("Codex Memo".to_string()),
-                    description: Some(
-                        "Template for memo://codex/{slug} resources used in tests.".to_string(),
-                    ),
-                    mime_type: Some("text/plain".to_string()),
-                    icons: None,
-                }
-                .no_annotation()
+                rmcp::model::ResourceTemplate::new("memo://codex/{slug}", "codex-memo")
+                    .with_title("Codex Memo")
+                    .with_description("Template for memo://codex/{slug} resources used in tests.")
+                    .with_mime_type("text/plain")
             ],
         }
     );
@@ -133,6 +119,83 @@ async fn rmcp_client_can_list_and_read_resources() -> anyhow::Result<()> {
             meta: None,
         }
     );
+
+    Ok(())
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 1)]
+async fn rmcp_client_returns_tool_call_content_from_server() -> anyhow::Result<()> {
+    let client = initialized_client().await?;
+    let image_url = "data:image/png;base64,AAAA";
+    let cases = [
+        (
+            "image_scenario",
+            json!({ "scenario": "text_then_image", "caption": "caption", "data_url": image_url }),
+            json!({
+                "content": [
+                    { "type": "text", "text": "caption" },
+                    { "type": "image", "data": "AAAA", "mimeType": "image/png" },
+                ],
+                "isError": false,
+            }),
+        ),
+        (
+            "image_scenario",
+            json!({ "scenario": "image_only_original_detail", "data_url": image_url }),
+            json!({
+                "content": [{
+                    "type": "image",
+                    "data": "AAAA",
+                    "mimeType": "image/png",
+                    "_meta": { "codex/imageDetail": "original" },
+                }],
+                "isError": false,
+            }),
+        ),
+        (
+            "echo",
+            json!({ "message": "hi", "env_var": "MCP_TEST_UNSET_VALUE" }),
+            json!({
+                "content": [],
+                "structuredContent": { "echo": "ECHOING: hi", "env": null },
+                "isError": false,
+            }),
+        ),
+        (
+            "error_content",
+            json!({}),
+            json!({
+                "content": [
+                    { "type": "text", "text": "tool failed" },
+                    {
+                        "type": "resource",
+                        "resource": {
+                            "uri": RESOURCE_URI,
+                            "mimeType": "text",
+                            "text": "This is a sample MCP resource served by the rmcp test server.",
+                        },
+                    },
+                ],
+                "isError": true,
+            }),
+        ),
+    ];
+
+    for (tool, arguments, expected) in cases {
+        let result = client
+            .call_tool(
+                tool.to_string(),
+                Some(arguments.clone()),
+                /*meta*/ None,
+                Some(Duration::from_secs(5)),
+            )
+            .await?;
+        assert_eq!(
+            serde_json::to_value(&result)?,
+            expected,
+            "tool {tool} with arguments {arguments}"
+        );
+    }
 
     Ok(())
 }
