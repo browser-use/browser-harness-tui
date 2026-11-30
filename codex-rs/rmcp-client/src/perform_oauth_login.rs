@@ -657,9 +657,16 @@ fn append_query_param(url: &str, key: &str, value: Option<&str>) -> String {
 
 #[cfg(test)]
 mod tests {
+    use std::sync::Arc;
+    use std::sync::atomic::AtomicUsize;
+    use std::sync::atomic::Ordering;
+
     use axum::Json;
     use axum::Router;
+    use axum::http::StatusCode;
     use axum::routing::get;
+    use axum::routing::post;
+    use codex_config::types::OAuthCredentialsStoreMode;
     use pretty_assertions::assert_eq;
     use reqwest::Url;
     use serde_json::json;
@@ -667,7 +674,8 @@ mod tests {
 
     use super::CallbackOutcome;
     use super::OAuthProviderError;
-    use super::OauthCallbackResult;
+    use super::OauthHeaders;
+    use super::OauthLoginFlow;
     use super::append_callback_id_to_redirect_uri;
     use super::append_query_param;
     use super::callback_id_from_server_url;
@@ -675,7 +683,8 @@ mod tests {
     use super::parse_oauth_callback;
     use super::start_authorization;
 
-    async fn spawn_oauth_metadata_server() -> String {
+    /// Serves OAuth metadata that requires `iss`, and counts the token requests.
+    async fn spawn_oauth_metadata_server() -> (String, Arc<AtomicUsize>) {
         let listener = TcpListener::bind("127.0.0.1:0")
             .await
             .expect("bind metadata listener");
@@ -685,7 +694,11 @@ mod tests {
             "authorization_endpoint": format!("{base_url}/oauth/authorize"),
             "token_endpoint": format!("{base_url}/oauth/token"),
             "scopes_supported": [""],
+            "issuer": base_url,
+            "authorization_response_iss_parameter_supported": true,
         });
+        let token_requests = Arc::new(AtomicUsize::new(0));
+        let token_requests_for_route = Arc::clone(&token_requests);
         let path_scoped_metadata = metadata.clone();
         let app = Router::new()
             .route(
@@ -701,6 +714,18 @@ mod tests {
                     let metadata = metadata.clone();
                     async move { Json(metadata) }
                 }),
+            )
+            .route(
+                "/oauth/token",
+                post(move || {
+                    token_requests_for_route.fetch_add(1, Ordering::SeqCst);
+                    async {
+                        (
+                            StatusCode::BAD_REQUEST,
+                            Json(json!({ "error": "invalid_grant" })),
+                        )
+                    }
+                }),
             );
 
         tokio::spawn(async move {
@@ -709,12 +734,12 @@ mod tests {
                 .expect("serve oauth metadata");
         });
 
-        base_url
+        (base_url, token_requests)
     }
 
     #[tokio::test]
     async fn start_authorization_uses_configured_client_id() {
-        let base_url = spawn_oauth_metadata_server().await;
+        let (base_url, _token_requests) = spawn_oauth_metadata_server().await;
         let oauth_state = start_authorization(
             &format!("{base_url}/mcp"),
             reqwest::Client::new(),
@@ -738,26 +763,69 @@ mod tests {
         assert_eq!(client_id.as_deref(), Some("eci-prd-pub-codex-123"));
     }
 
+    #[tokio::test]
+    async fn login_exchanges_the_code_only_for_the_callback_of_the_discovered_issuer() {
+        let (base_url, token_requests) = spawn_oauth_metadata_server().await;
+        let cases = [
+            (Some(base_url.clone()), 1),
+            (Some("https://other.example.com".to_string()), 0),
+            (None, 0),
+        ];
+
+        for (issuer, expected_token_requests) in cases {
+            token_requests.store(0, Ordering::SeqCst);
+            let flow = OauthLoginFlow::new(
+                "test-server",
+                &format!("{base_url}/mcp"),
+                OAuthCredentialsStoreMode::File,
+                OauthHeaders {
+                    http_headers: None,
+                    env_http_headers: None,
+                },
+                &[],
+                Some("test-client"),
+                /*oauth_resource*/ None,
+                /*launch_browser*/ false,
+                /*callback_port*/ None,
+                /*callback_url*/ None,
+                Some(5),
+            )
+            .await
+            .expect("start oauth login flow");
+            let auth_url = Url::parse(&flow.authorization_url()).expect("authorization url");
+            let query_value = |name: &str| {
+                auth_url
+                    .query_pairs()
+                    .find(|(key, _)| key == name)
+                    .map(|(_, value)| value.into_owned())
+                    .expect("authorization url query value")
+            };
+            let mut callback_url = Url::parse(&query_value("redirect_uri")).expect("redirect uri");
+            callback_url
+                .query_pairs_mut()
+                .append_pair("code", "test-code")
+                .append_pair("state", &query_value("state"));
+            if let Some(issuer) = &issuer {
+                callback_url.query_pairs_mut().append_pair("iss", issuer);
+            }
+            reqwest::get(callback_url).await.expect("send callback");
+
+            let result = flow.finish(/*emit_browser_url*/ false).await;
+
+            // The token endpoint rejects each code, so only the request count shows the outcome.
+            assert!(result.is_err(), "issuer {issuer:?}: login must not succeed");
+            assert_eq!(
+                token_requests.load(Ordering::SeqCst),
+                expected_token_requests,
+                "token requests for callback issuer {issuer:?}"
+            );
+        }
+    }
+
     #[test]
     fn parse_oauth_callback_accepts_default_path() {
         let parsed = parse_oauth_callback("/callback?code=abc&state=xyz", "/callback");
         assert!(matches!(parsed, CallbackOutcome::Success(_)));
-    }
-
-    #[test]
-    fn parse_oauth_callback_returns_issuer() {
-        let parsed = parse_oauth_callback(
-            "/callback?code=abc&state=xyz&iss=https%3A%2F%2Fauth.example.com",
-            "/callback",
-        );
-        assert_eq!(
-            parsed,
-            CallbackOutcome::Success(OauthCallbackResult {
-                code: "abc".to_string(),
-                state: "xyz".to_string(),
-                issuer: Some("https://auth.example.com".to_string()),
-            })
-        );
     }
 
     #[test]
