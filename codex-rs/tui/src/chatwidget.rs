@@ -1171,7 +1171,7 @@ impl ChatWidget {
         // temporarily off-screen (the header's own render can't re-schedule then).
         let welcome_animating = self
             .animated_welcome_header()
-            .map(|header| header.tick_animation())
+            .map(history_cell::SessionHeaderHistoryCell::tick_animation)
             .unwrap_or(false);
         if welcome_animating {
             self.frame_requester

@@ -62,6 +62,7 @@ impl AsciiAnimation {
         }
     }
 
+    #[cfg(test)]
     pub(crate) fn current_frame(&self) -> &'static str {
         let frames = self.frames();
         if frames.is_empty() {
@@ -90,6 +91,7 @@ impl AsciiAnimation {
         true
     }
 
+    #[cfg(test)]
     fn frames(&self) -> &'static [&'static str] {
         self.variants[self.variant_idx]
     }

@@ -1158,8 +1158,7 @@ impl ListSelectionView {
         } else {
             area_width
                 .saturating_sub(MODAL_H_MARGIN * 2)
-                .min(MODAL_MAX_W)
-                .max(MODAL_MIN_W)
+                .clamp(MODAL_MIN_W, MODAL_MAX_W)
         }
     }
 

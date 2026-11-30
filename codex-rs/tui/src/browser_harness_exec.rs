@@ -77,12 +77,12 @@ pub(crate) fn summary_line(cmd_display: &str) -> Option<Line<'static>> {
         {
             line = inner.trim();
         }
-        if let Some((func, arg)) = parse_call(line) {
-            if let Some(label) = action_label(func, arg) {
-                // Collapse immediate duplicates (e.g. repeated waits).
-                if actions.last().map(String::as_str) != Some(label.as_str()) {
-                    actions.push(label);
-                }
+        if let Some((func, arg)) = parse_call(line)
+            && let Some(label) = action_label(func, arg)
+        {
+            // Collapse immediate duplicates (e.g. repeated waits).
+            if actions.last().map(String::as_str) != Some(label.as_str()) {
+                actions.push(label);
             }
         }
     }

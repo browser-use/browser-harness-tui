@@ -139,6 +139,7 @@ impl HistoryCell for SessionInfoCell {
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 pub(crate) fn new_session_info(
     config: &Config,
     requested_model: &str,
@@ -247,8 +248,16 @@ pub(crate) fn has_yolo_permissions(
 pub(crate) struct SessionHeaderHistoryCell {
     version: &'static str,
     model: String,
+    #[expect(
+        dead_code,
+        reason = "the Browser Use header does not style the model name"
+    )]
     model_style: Style,
     reasoning_effort: Option<ReasoningEffortConfig>,
+    #[expect(
+        dead_code,
+        reason = "the Browser Use header does not show the fast status"
+    )]
     show_fast_status: bool,
     directory: PathBuf,
     yolo_mode: bool,
