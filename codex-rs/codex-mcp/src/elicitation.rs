@@ -254,7 +254,7 @@ fn can_auto_accept_elicitation(elicitation: &ElicitRequestParams) -> bool {
             requested_schema.properties.is_empty()
         }
         ElicitRequestParams::UrlElicitationParams { .. } => false,
-        // rmcp 2 marks this enum non-exhaustive, so a new mode needs a user decision.
+        // rmcp 2 marks this enum non-exhaustive, so a new mode is never auto-accepted.
         _ => false,
     }
 }

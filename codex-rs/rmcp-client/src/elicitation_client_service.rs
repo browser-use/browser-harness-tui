@@ -74,7 +74,7 @@ impl Service<RoleClient> for ElicitationClientService {
         match request {
             ServerRequest::ElicitRequest(request) => {
                 let response = self.create_elicitation(request.params, context).await?;
-                // RMCP's typed ElicitResult does not model result-level `_meta`.
+                // The response `_meta` is any JSON value, and RMCP's typed ElicitResult accepts only an object.
                 let result = elicitation_response_result(response)?;
                 Ok(ClientResult::CustomResult(result))
             }

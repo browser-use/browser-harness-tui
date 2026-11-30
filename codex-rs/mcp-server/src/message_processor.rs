@@ -128,7 +128,7 @@ impl MessageProcessor {
                 self.handle_complete(params.params);
             }
             ClientRequest::GetTaskRequest(_) => {
-                self.handle_unsupported_request(request_id, "tasks/get_info")
+                self.handle_unsupported_request(request_id, "tasks/get")
                     .await;
             }
             ClientRequest::ListTasksRequest(_) => {
@@ -136,7 +136,7 @@ impl MessageProcessor {
                     .await;
             }
             ClientRequest::GetTaskPayloadRequest(_) => {
-                self.handle_unsupported_request(request_id, "tasks/get_result")
+                self.handle_unsupported_request(request_id, "tasks/result")
                     .await;
             }
             ClientRequest::CancelTaskRequest(_) => {
