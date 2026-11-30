@@ -418,6 +418,9 @@ fn client_jsonrpc_message_fields(
                 ClientNotification::CustomNotification(notification) => {
                     notification.method.as_str()
                 }
+                ClientNotification::TaskStatusNotification(notification) => {
+                    notification.method.as_str()
+                }
             };
             (Some(method.to_string()), None)
         }

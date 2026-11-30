@@ -1766,6 +1766,8 @@ fn parse_mcp_tool_approval_elicitation_response(
         }
         ElicitationAction::Decline => McpToolApprovalDecision::Decline { message: None },
         ElicitationAction::Cancel => McpToolApprovalDecision::Cancel,
+        // rmcp 2 marks this enum non-exhaustive, so an unknown action cancels the tool call.
+        _ => McpToolApprovalDecision::Cancel,
     }
 }
 

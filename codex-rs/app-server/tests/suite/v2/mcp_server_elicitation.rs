@@ -39,14 +39,14 @@ use rmcp::handler::server::ServerHandler;
 use rmcp::model::BooleanSchema;
 use rmcp::model::CallToolRequestParams;
 use rmcp::model::CallToolResult;
-use rmcp::model::Content;
-use rmcp::model::CreateElicitationRequestParams;
+use rmcp::model::ContentBlock;
+use rmcp::model::ElicitRequestParams;
 use rmcp::model::ElicitationAction;
 use rmcp::model::ElicitationSchema;
 use rmcp::model::JsonObject;
 use rmcp::model::ListToolsResult;
 use rmcp::model::Meta;
-use rmcp::model::PrimitiveSchema;
+use rmcp::model::PrimitiveSchemaDefinition;
 use rmcp::model::ServerCapabilities;
 use rmcp::model::ServerInfo;
 use rmcp::model::Tool;
@@ -194,7 +194,10 @@ async fn mcp_server_elicitation_round_trip() -> Result<()> {
     };
     let requested_schema: McpElicitationSchema = serde_json::from_value(serde_json::to_value(
         ElicitationSchema::builder()
-            .required_property("confirmed", PrimitiveSchema::Boolean(BooleanSchema::new()))
+            .required_property(
+                "confirmed",
+                PrimitiveSchemaDefinition::Boolean(BooleanSchema::new()),
+            )
             .build()
             .map_err(anyhow::Error::msg)?,
     )?)?;
@@ -352,13 +355,16 @@ impl ServerHandler for ElicitationAppsMcpServer {
         context: RequestContext<RoleServer>,
     ) -> Result<CallToolResult, rmcp::ErrorData> {
         let requested_schema = ElicitationSchema::builder()
-            .required_property("confirmed", PrimitiveSchema::Boolean(BooleanSchema::new()))
+            .required_property(
+                "confirmed",
+                PrimitiveSchemaDefinition::Boolean(BooleanSchema::new()),
+            )
             .build()
             .map_err(|err| rmcp::ErrorData::internal_error(err.to_string(), None))?;
 
         let result = context
             .peer
-            .create_elicitation(CreateElicitationRequestParams::FormElicitationParams {
+            .create_elicitation(ElicitRequestParams::FormElicitationParams {
                 meta: None,
                 message: ELICITATION_MESSAGE.to_string(),
                 requested_schema,
@@ -378,9 +384,10 @@ impl ServerHandler for ElicitationAppsMcpServer {
             }
             ElicitationAction::Decline => "declined",
             ElicitationAction::Cancel => "cancelled",
+            _ => "unknown",
         };
 
-        Ok(CallToolResult::success(vec![Content::text(output)]))
+        Ok(CallToolResult::success(vec![ContentBlock::text(output)]))
     }
 }
 
