@@ -18,12 +18,12 @@ ignore = [
     "RUSTSEC-2026-0387", # crypto-bigint 0.5.5 via p256/aws-config; the fix needs aws-config 1.13.1 or later
     "RUSTSEC-2026-0620", # curve25519-dalek 4.1.3 builds the affected AVX-512 backend only on nightly Rust
     "RUSTSEC-2026-0403", # zstd-safe 5.0.2 via zip 0.6.6 in a build script; zip uses the unaffected read decoder
-    "RUSTSEC-2026-0367", # zip 0.6.6 only unpacks WebRTC in a build script; PR #36 replaces zip 2.4.2
-    "RUSTSEC-2026-0368", # zip 0.6.6 only unpacks WebRTC in a build script; PR #36 replaces zip 2.4.2
-    "RUSTSEC-2026-0369", # zip 0.6.6 only unpacks WebRTC in a build script; PR #36 replaces zip 2.4.2
-    "RUSTSEC-2026-0429", # zip 0.6.6 only unpacks WebRTC in a build script; PR #36 replaces zip 2.4.2
-    "RUSTSEC-2026-0545", # zip 0.6.6 only unpacks WebRTC in a build script; PR #36 replaces zip 2.4.2
-    "RUSTSEC-2026-0548", # zip 0.6.6 only unpacks WebRTC in a build script; PR #36 replaces zip 2.4.2
+    "RUSTSEC-2026-0367", # zip 2.4.2 runtime code never uses ZipArchive::extract; zip 0.6.6 only unpacks WebRTC in a build script
+    "RUSTSEC-2026-0368", # zip 2.4.2 runtime code never uses ZipArchive::extract; zip 0.6.6 only unpacks WebRTC in a build script
+    "RUSTSEC-2026-0369", # zip 2.4.2 runtime code never uses ZipArchive::extract or ZipStreamReader; zip 0.6.6 only unpacks WebRTC in a build script
+    "RUSTSEC-2026-0429", # zip 2.4.2 runtime code never uses ZipArchive::extract; zip 0.6.6 only unpacks WebRTC in a build script
+    "RUSTSEC-2026-0545", # zip 2.4.2 runtime code never uses AES decryption; zip 0.6.6 only unpacks WebRTC in a build script
+    "RUSTSEC-2026-0548", # zip 2.4.2 runtime code never uses ZipStreamReader; zip 0.6.6 only unpacks WebRTC in a build script
     "RUSTSEC-2026-0462", # rmcp 1.7.0; the fix needs rmcp 3.9.0 or later, after branch deps/rmcp-2
     "RUSTSEC-2026-0285", # rustls 0.23.36; the fix needs aws-lc-sys 0.44, which breaks the Bazel aws-lc-sys patches
     "RUSTSEC-2026-0346", # rustls 0.23.36; the fix needs aws-lc-sys 0.44, which breaks the Bazel aws-lc-sys patches
