@@ -449,8 +449,8 @@ impl ExecCell {
 
         // Browser-harness commands: hide the raw stdout when the step succeeded
         // (it's internal page state / paths). Keep it on failure for debugging.
-        let suppress_output = is_browser_harness
-            && call.output.as_ref().is_some_and(|o| o.exit_code == 0);
+        let suppress_output =
+            is_browser_harness && call.output.as_ref().is_some_and(|o| o.exit_code == 0);
         if let Some(output) = call.output.as_ref().filter(|_| !suppress_output) {
             let line_limit = if call.is_user_shell_command() {
                 USER_SHELL_TOOL_CALL_MAX_LINES

@@ -1774,8 +1774,7 @@ impl ChatWidget {
         // The active cell renders at the top of the viewport with a 1-row inset
         // (TranscriptAreaRenderable top:1); the logo band sits `logo_top` rows in.
         let logo_y0 = viewport.y.saturating_add(1).saturating_add(logo_top);
-        let logo_y1 =
-            logo_y0.saturating_add(history_cell::SessionHeaderHistoryCell::logo_height());
+        let logo_y1 = logo_y0.saturating_add(history_cell::SessionHeaderHistoryCell::logo_height());
         if event.row >= logo_y0 && event.row < logo_y1 {
             header.throw_logo();
             return true;

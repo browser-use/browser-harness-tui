@@ -245,7 +245,12 @@ impl Renderable for CustomPromptView {
                     self.textarea
                         .render_ref_masked(textarea_rect, buf, &mut state, '•');
                 } else {
-                    StatefulWidgetRef::render_ref(&(&self.textarea), textarea_rect, buf, &mut state);
+                    StatefulWidgetRef::render_ref(
+                        &(&self.textarea),
+                        textarea_rect,
+                        buf,
+                        &mut state,
+                    );
                 }
                 if self.textarea.text().is_empty() {
                     Paragraph::new(Line::from(self.placeholder.clone().dim()))

@@ -4113,7 +4113,7 @@ async fn make_test_app_with_channels() -> (
             file_search,
             transcript_cells: Vec::new(),
             overlay: None,
-        last_chat_viewport: ratatui::layout::Rect::default(),
+            last_chat_viewport: ratatui::layout::Rect::default(),
             deferred_history_lines: Vec::new(),
             has_emitted_history_lines: false,
             transcript_reflow: TranscriptReflowState::default(),

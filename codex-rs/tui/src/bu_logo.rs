@@ -213,6 +213,9 @@ mod tests {
             .flat_map(|l| l.chars())
             .filter(|&c| c != '\u{2800}' && c != ' ')
             .count();
-        assert!(inked > 20, "logo should draw the orbit rings, got {inked} inked cells");
+        assert!(
+            inked > 20,
+            "logo should draw the orbit rings, got {inked} inked cells"
+        );
     }
 }
