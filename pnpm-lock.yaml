@@ -12,7 +12,7 @@ overrides:
   ajv@^8.0.0: 8.20.0
   body-parser: 2.4.0
   brace-expansion@^1.0.0: 1.1.21
-  brace-expansion@^5.0.0: 5.0.10
+  brace-expansion@^5.0.0: 5.0.12
   braces: ^3.0.3
   diff@^4.0.0: 4.0.4
   fast-uri: 3.1.9
@@ -1024,8 +1024,8 @@ packages:
   brace-expansion@1.1.21:
     resolution: {integrity: sha512-9zeA+KLZNNzglF2TPKRQEDyx6Yby7daAkuy8MiPzpXPsYDWi/DRM8jmwUDxokQjYqBpv5DgPiwD4h4ZZSy1Ujw==}
 
-  brace-expansion@5.0.10:
-    resolution: {integrity: sha512-vtQmMo9msrxeVAcr4/Gz6FbFLIrKMiuH6t3JOG6dodLkwLVdidWTZEjrIwICymzq2FDZ2Pp+S11ifm1EwDLTiA==}
+  brace-expansion@5.0.12:
+    resolution: {integrity: sha512-YovQ3rzhaLMIrDjNDMkNS01tea93qhEhG5xy8f6+R0l+dw3Ki+5sCoIoI942iuLZTHWogWktgwVDhU09iNEimQ==}
     engines: {node: 20 || >=22}
 
   braces@3.0.3:
@@ -3581,7 +3581,7 @@ snapshots:
       balanced-match: 1.0.2
       concat-map: 0.0.1
 
-  brace-expansion@5.0.10:
+  brace-expansion@5.0.12:
     dependencies:
       balanced-match: 4.0.4
 
@@ -4660,7 +4660,7 @@ snapshots:
 
   minimatch@9.0.7:
     dependencies:
-      brace-expansion: 5.0.10
+      brace-expansion: 5.0.12
 
   minimist@1.2.8: {}
 
