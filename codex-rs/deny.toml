@@ -140,9 +140,6 @@ allow = [
     # Zlib - https://opensource.org/license/zlib
     # Used by: transitive only
     "Zlib",
-    # bzip2-1.0.6 - https://spdx.org/licenses/bzip2-1.0.6.html
-    # Used by: libbz2-rs-sys (via zip)
-    "bzip2-1.0.6",
 ]
 # The confidence threshold for detecting a license from license text.
 # The higher the value, the more closely the license text must be to the
