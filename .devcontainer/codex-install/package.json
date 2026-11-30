@@ -3,7 +3,7 @@
   "private": true,
   "description": "Locked Codex CLI install boundary for the secure devcontainer.",
   "dependencies": {
-    "@openai/codex": "0.121.0"
+    "@openai/codex": "0.171.0"
   },
   "engines": {
     "node": ">=22",
