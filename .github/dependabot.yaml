@@ -17,10 +17,26 @@ updates:
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
+  - package-ecosystem: bazel
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+      security:
+        applies-to: security-updates
+        patterns: ["*"]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: cargo
     directories:
       - codex-rs
       - codex-rs/*
+      - tools/argument-comment-lint
     schedule:
       interval: weekly
     cooldown:
@@ -65,7 +81,9 @@ updates:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
-    directory: /
+    directories:
+      - /
+      - .github/actions/*
     schedule:
       interval: weekly
     cooldown:
@@ -80,7 +98,9 @@ updates:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
   - package-ecosystem: npm
-    directory: /
+    directories:
+      - /
+      - .devcontainer/codex-install
     schedule:
       interval: weekly
     cooldown:
@@ -110,7 +130,10 @@ updates:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
   - package-ecosystem: uv
-    directory: sdk/python
+    directories:
+      - sdk/python
+      - sdk/python-runtime
+      - scripts
     schedule:
       interval: weekly
     cooldown:
