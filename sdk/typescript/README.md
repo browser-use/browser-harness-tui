@@ -69,7 +69,7 @@ const turn = await thread.run("Summarize repository status", { outputSchema: sch
 console.log(turn.finalResponse);
 ```
 
-You can also create a JSON schema from a [Zod schema](https://github.com/colinhacks/zod) using the [`zod-to-json-schema`](https://www.npmjs.com/package/zod-to-json-schema) package and setting the `target` to `"openAi"`.
+You can also create a JSON schema from a [Zod schema](https://github.com/colinhacks/zod) using `z.toJSONSchema` from Zod 4.
 
 ```typescript
 const schema = z.object({
@@ -78,7 +78,7 @@ const schema = z.object({
 });
 
 const turn = await thread.run("Summarize repository status", {
-  outputSchema: zodToJsonSchema(schema, { target: "openAi" }),
+  outputSchema: z.toJSONSchema(schema),
 });
 console.log(turn.finalResponse);
 ```
