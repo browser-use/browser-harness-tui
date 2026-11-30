@@ -2,21 +2,6 @@
 
 version: 2
 updates:
-  - package-ecosystem: bun
-    directory: .github/actions/codex
-    schedule:
-      interval: weekly
-    cooldown:
-      default-days: 7
-    groups:
-      minor-and-patch:
-        update-types: [minor, patch]
-      security:
-        applies-to: security-updates
-        patterns: ["*"]
-    ignore:
-      - dependency-name: "*"
-        update-types: ["version-update:semver-major"]
   - package-ecosystem: bazel
     directory: /
     schedule:
@@ -66,7 +51,9 @@ updates:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
   - package-ecosystem: docker
-    directory: codex-cli
+    directories:
+      - .devcontainer
+      - .github/workflows
     schedule:
       interval: weekly
     cooldown:
@@ -115,7 +102,9 @@ updates:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
   - package-ecosystem: rust-toolchain
-    directory: codex-rs
+    directories:
+      - codex-rs
+      - tools/argument-comment-lint
     schedule:
       interval: weekly
     cooldown:
