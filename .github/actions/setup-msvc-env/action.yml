@@ -14,4 +14,7 @@ runs:
   steps:
     - name: Expose MSVC SDK environment
       shell: pwsh
-      run: '& "$env:GITHUB_ACTION_PATH/setup-msvc-env.ps1" -Target "${{ inputs.target }}" -HostArch "${{ inputs.host-arch }}"'
+      env:
+        MSVC_ENV_TARGET: ${{ inputs.target }}
+        MSVC_ENV_HOST_ARCH: ${{ inputs.host-arch }}
+      run: '& "$env:GITHUB_ACTION_PATH/setup-msvc-env.ps1" -Target "$env:MSVC_ENV_TARGET" -HostArch "$env:MSVC_ENV_HOST_ARCH"'

@@ -3,6 +3,9 @@ name: rust-release-windows
 on:
   workflow_call:
 
+permissions:
+  contents: read
+
 # Cargo's libgit2 transport has been flaky when fetching git dependencies with
 # nested submodules. Prefer the system git CLI across every Cargo invocation.
 env:

@@ -48,6 +48,9 @@ on:
         default: false
         type: boolean
 
+permissions:
+  contents: read
+
 # Caller workflow-level env does not flow through workflow_call, so keep the
 # Cargo git transport hardening on the archive and shard jobs directly here.
 env:
@@ -188,19 +191,25 @@ jobs:
 
       - name: Build nextest archive
         shell: bash
+        env:
+          WF_TARGET: ${{ inputs.target }}
+          WF_PROFILE: ${{ inputs.profile }}
         run: |
           set -euo pipefail
           archive_dir="${RUNNER_TEMP}/nextest-archive"
           mkdir -p "${archive_dir}"
           cargo nextest archive \
-            --target ${{ inputs.target }} \
-            --cargo-profile ${{ inputs.profile }} \
+            --target "${WF_TARGET}" \
+            --cargo-profile "${WF_PROFILE}" \
             --timings \
             --archive-file "${archive_dir}/${NEXTEST_ARCHIVE_FILE}"
 
       - name: Build runtime test helpers
         if: ${{ runner.os == 'Linux' || runner.os == 'Windows' }}
         shell: bash
+        env:
+          WF_TARGET: ${{ inputs.target }}
+          WF_PROFILE: ${{ inputs.profile }}
         run: |
           set -euo pipefail
           helper_dir="${RUNNER_TEMP}/${TEST_HELPERS_ARTIFACT}"
@@ -208,20 +217,20 @@ jobs:
 
           if [[ "${RUNNER_OS}" == "Linux" ]]; then
             cargo build \
-              --target ${{ inputs.target }} \
-              --profile ${{ inputs.profile }} \
+              --target "${WF_TARGET}" \
+              --profile "${WF_PROFILE}" \
               -p codex-linux-sandbox \
               --bin codex-linux-sandbox
-            cp "target/${{ inputs.target }}/${{ inputs.profile }}/codex-linux-sandbox" "${helper_dir}/"
+            cp "target/${WF_TARGET}/${WF_PROFILE}/codex-linux-sandbox" "${helper_dir}/"
           else
             cargo build \
-              --target ${{ inputs.target }} \
-              --profile ${{ inputs.profile }} \
+              --target "${WF_TARGET}" \
+              --profile "${WF_PROFILE}" \
               -p codex-windows-sandbox \
               --bin codex-windows-sandbox-setup \
               --bin codex-command-runner
-            cp "target/${{ inputs.target }}/${{ inputs.profile }}/codex-windows-sandbox-setup.exe" "${helper_dir}/"
-            cp "target/${{ inputs.target }}/${{ inputs.profile }}/codex-command-runner.exe" "${helper_dir}/"
+            cp "target/${WF_TARGET}/${WF_PROFILE}/codex-windows-sandbox-setup.exe" "${helper_dir}/"
+            cp "target/${WF_TARGET}/${WF_PROFILE}/codex-command-runner.exe" "${helper_dir}/"
           fi
 
       - name: Upload Cargo timings (nextest)
@@ -277,9 +286,12 @@ jobs:
       - name: sccache summary
         if: always() && env.USE_SCCACHE == 'true'
         shell: bash
+        env:
+          WF_TARGET: ${{ inputs.target }}
+          WF_PROFILE: ${{ inputs.profile }}
         run: |
           {
-            echo "### sccache stats — ${{ inputs.target }} (tests)";
+            echo "### sccache stats — ${WF_TARGET} (tests)";
             echo;
             echo '```';
             sccache --show-stats || true;
@@ -374,13 +386,13 @@ jobs:
 
           if [[ "${RUNNER_OS}" == "Linux" ]]; then
             helper_dir="${RUNNER_TEMP}/${TEST_HELPERS_ARTIFACT}"
-            helper_target_dir="$(pwd)/target/${{ inputs.target }}/${{ inputs.profile }}"
+            helper_target_dir="$(pwd)/target/${WF_TARGET}/${WF_PROFILE}"
             mkdir -p "${helper_target_dir}"
             cp "${helper_dir}/codex-linux-sandbox" "${helper_target_dir}/"
             chmod +x "${helper_target_dir}/codex-linux-sandbox"
           elif [[ "${RUNNER_OS}" == "Windows" ]]; then
             helper_dir="${RUNNER_TEMP}/${TEST_HELPERS_ARTIFACT}"
-            helper_target_dir="$(pwd)/target/${{ inputs.target }}/${{ inputs.profile }}"
+            helper_target_dir="$(pwd)/target/${WF_TARGET}/${WF_PROFILE}"
             mkdir -p "${helper_target_dir}"
             cp "${helper_dir}/codex-windows-sandbox-setup.exe" "${helper_target_dir}/"
             cp "${helper_dir}/codex-command-runner.exe" "${helper_target_dir}/"
@@ -393,8 +405,8 @@ jobs:
             --workspace-remap "${workspace_root}"
             --partition "hash:${{ matrix.shard }}/4"
           )
-          if [[ "${{ inputs.test_threads }}" != "0" ]]; then
-            nextest_args+=(--test-threads "${{ inputs.test_threads }}")
+          if [[ "${WF_TEST_THREADS}" != "0" ]]; then
+            nextest_args+=(--test-threads "${WF_TEST_THREADS}")
           fi
 
           test_command=(cargo nextest "${nextest_args[@]}")
@@ -419,6 +431,9 @@ jobs:
 
           "${test_command[@]}"
         env:
+          WF_TARGET: ${{ inputs.target }}
+          WF_PROFILE: ${{ inputs.profile }}
+          WF_TEST_THREADS: ${{ inputs.test_threads }}
           RUST_BACKTRACE: 1
           RUST_MIN_STACK: "8388608" # 8 MiB
           NEXTEST_STATUS_LEVEL: leak
