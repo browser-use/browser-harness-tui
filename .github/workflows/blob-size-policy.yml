@@ -3,6 +3,9 @@ name: blob-size-policy
 on:
   pull_request: {}
 
+permissions:
+  contents: read
+
 jobs:
   check:
     name: Blob size policy
@@ -17,10 +20,13 @@ jobs:
       - name: Determine PR comparison range
         id: range
         shell: bash
+        env:
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           set -euo pipefail
-          echo "base=${{ github.event.pull_request.base.sha }}" >> "$GITHUB_OUTPUT"
-          echo "head=${{ github.event.pull_request.head.sha }}" >> "$GITHUB_OUTPUT"
+          echo "base=${PR_BASE_SHA}" >> "$GITHUB_OUTPUT"
+          echo "head=${PR_HEAD_SHA}" >> "$GITHUB_OUTPUT"
 
       - name: Check changed blob sizes
         env:
